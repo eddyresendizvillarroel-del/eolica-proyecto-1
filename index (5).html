@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energía Eólica 💨</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --deep:#040a13; --sky:#060f1e; --accent:#00d4ff; --glow:#00eeff;
+  --green:#00ff9d; --gold:#ffd700; --orange:#ff6b35; --white:#e8f4ff;
+  --muted:#5a7a99; --card:rgba(255,255,255,0.04); --border:rgba(0,212,255,0.18);
+  --red:#ff4b4b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--deep);color:var(--white);font-family:'Outfit',sans-serif;overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.8rem 2rem;background:rgba(4,10,19,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Unbounded',sans-serif;font-size:.75rem;font-weight:700;color:var(--accent);letter-spacing:.08em;}
+nav ul{list-style:none;display:flex;gap:1.5rem;flex-wrap:wrap;}
+nav a{text-decoration:none;color:var(--muted);font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6rem 1.5rem 3rem;position:relative;overflow:hidden;}
+.stars{position:absolute;inset:0;pointer-events:none;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);opacity:0;}
+@keyframes twinkle{0%,100%{opacity:0}50%{opacity:var(--op,.5)}}
+.sky-grad{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 20% 80%,rgba(0,50,100,.4),transparent 55%),radial-gradient(ellipse at 80% 20%,rgba(0,30,70,.3),transparent 55%);}
+.ground{position:absolute;bottom:0;left:0;right:0;height:90px;background:linear-gradient(to top,#0a1f0a,#0c240c 40%,transparent);}
+.wind-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.wp{position:absolute;height:1.5px;border-radius:1px;background:linear-gradient(to right,transparent,rgba(0,212,255,.35),transparent);animation:wflow var(--wd,4s) linear infinite var(--wdl,0s);opacity:0;width:var(--ww,80px);top:var(--wt,50%);}
+@keyframes wflow{0%{left:-130px;opacity:0}10%{opacity:1}90%{opacity:.6}100%{left:110%;opacity:0}}
+.turbine-scene{position:relative;width:300px;height:400px;margin-bottom:1.5rem;flex-shrink:0;}
+.hero-content{text-align:center;max-width:660px;}
+.hero-badge{display:inline-block;padding:.3rem .9rem;background:rgba(0,212,255,.1);border:1px solid var(--border);border-radius:2rem;font-size:.7rem;font-weight:700;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.9rem;}
+.hero-title{font-family:'Unbounded',sans-serif;font-size:clamp(2.4rem,8vw,5rem);font-weight:900;line-height:.95;background:linear-gradient(135deg,#fff 0%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.7rem;}
+.hero-sub{font-size:1rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;}
+.wind-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:3rem;padding:.8rem 1.5rem;margin-bottom:1rem;}
+.wind-label{font-size:.82rem;color:var(--muted);font-weight:600;}
+input[type=range]{-webkit-appearance:none;width:150px;height:4px;background:linear-gradient(to right,var(--accent) var(--pct,60%),rgba(255,255,255,.12) var(--pct,60%));border-radius:2px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid var(--deep);box-shadow:0 0 10px var(--glow);}
+.wind-val{font-family:'Unbounded',sans-serif;font-size:.85rem;color:var(--accent);min-width:65px;text-align:center;}
+.led-ind{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--muted);font-weight:600;}
+.led-dot{width:10px;height:10px;border-radius:50%;background:#2a3a2a;transition:background .4s,box-shadow .4s;}
+.led-dot.on{background:var(--gold);box-shadow:0 0 10px var(--gold),0 0 25px rgba(255,214,0,.5);}
+.sound-btn{background:rgba(0,212,255,.1);border:1px solid var(--border);color:var(--accent);padding:.35rem .9rem;border-radius:2rem;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .2s;white-space:nowrap;}
+.sound-btn:hover{background:rgba(0,212,255,.22);}
+.scroll-hint{font-size:.72rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;animation:bounce 2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+/* SECTIONS */
+.sec{max-width:1100px;margin:0 auto;padding:5.5rem 1.5rem;}
+.sec-label{font-size:.66rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:.55rem;}
+.sec-title{font-family:'Unbounded',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:700;line-height:1.2;margin-bottom:.7rem;}
+.sec-sub{color:var(--muted);font-size:.9rem;line-height:1.8;max-width:520px;margin-bottom:2.5rem;}
+.divider{height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:0 1.5rem;}
+.fade-in{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease;}
+.fade-in.visible{opacity:1;transform:translateY(0);}
+
+/* STEPS */
+.steps-layout{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start;}
+@media(max-width:700px){.steps-layout{grid-template-columns:1fr}}
+.steps-list{display:flex;flex-direction:column;gap:.75rem;}
+.step-item{display:flex;gap:1rem;align-items:flex-start;background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:1rem;padding:1rem 1.2rem;cursor:pointer;transition:border-color .25s,transform .2s;position:relative;overflow:hidden;}
+.step-item::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,212,255,.06),transparent);opacity:0;transition:opacity .3s;}
+.step-item:hover::after,.step-item.active::after{opacity:1;}
+.step-item.active{border-color:var(--accent);transform:translateX(6px);box-shadow:0 0 25px rgba(0,212,255,.1);}
+.step-num{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:.8rem;font-weight:700;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--accent);transition:all .3s;}
+.step-item.active .step-num{background:var(--accent);color:var(--deep);border-color:var(--accent);}
+.step-info h3{font-size:.9rem;font-weight:700;margin-bottom:.2rem;}
+.step-info p{font-size:.8rem;color:var(--muted);line-height:1.5;}
+.step-visual{position:sticky;top:85px;background:var(--card);border:1px solid var(--border);border-radius:1.5rem;padding:1.5rem;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.step-visual h3{font-family:'Unbounded',sans-serif;font-size:.95rem;color:var(--accent);margin-bottom:.5rem;}
+.step-visual p{color:var(--muted);font-size:.82rem;line-height:1.65;}
+.step-badge{margin-top:.8rem;display:inline-block;padding:.3rem .8rem;border-radius:2rem;background:rgba(0,212,255,.1);border:1px solid var(--border);font-size:.72rem;color:var(--accent);font-weight:700;}
+
+/* ENERGÍAS */
+.en-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.9rem;margin-top:1.8rem;}
+.en-card{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:1.2rem;padding:1.2rem 1rem;transition:border-color .25s,transform .25s;text-align:center;}
+.en-card:hover{border-color:var(--border);transform:translateY(-4px);}
+.en-card.star{border-color:var(--accent);background:rgba(0,212,255,.06);}
+.en-icon{font-size:2.2rem;margin-bottom:.5rem;display:block;}
+.en-name{font-weight:700;font-size:.9rem;margin-bottom:.25rem;}
+.en-tag{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:.18rem .55rem;border-radius:1rem;display:inline-block;margin-bottom:.4rem;}
+.tag-r{background:rgba(0,255,157,.12);color:var(--green);}
+.tag-n{background:rgba(255,107,53,.12);color:var(--orange);}
+.en-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+/* CIRCUITO */
+.circ-layout{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;}
+@media(max-width:700px){.circ-layout{grid-template-columns:1fr}}
+.circ-box{background:var(--card);border:1px solid var(--border);border-radius:1.5rem;padding:1.5rem;text-align:center;}
+.circ-box h3{font-family:'Unbounded',sans-serif;font-size:.8rem;color:var(--accent);margin-bottom:1.1rem;letter-spacing:.05em;}
+.btn-row{display:flex;gap:.7rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap;}
+.btn{padding:.5rem 1.2rem;border-radius:2rem;font-size:.8rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .2s;border:1px solid;}
+.btn-on{background:rgba(0,212,255,.15);border-color:var(--border);color:var(--accent);}
+.btn-on:hover{background:rgba(0,212,255,.28);}
+.btn-off{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:var(--muted);}
+.btn-off:hover{background:rgba(255,255,255,.1);}
+.fact-cards{display:flex;flex-direction:column;gap:.65rem;}
+.fact-card{display:flex;gap:.8rem;align-items:center;background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:.9rem;padding:.8rem 1rem;}
+.fact-card .fi{font-size:1.4rem;flex-shrink:0;}
+.fact-card h4{font-size:.85rem;font-weight:700;margin-bottom:.1rem;}
+.fact-card span{font-size:.76rem;color:var(--muted);}
+
+/* CALCULADORA */
+.calc-layout{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;}
+@media(max-width:700px){.calc-layout{grid-template-columns:1fr}}
+.calc-box{background:var(--card);border:1px solid var(--border);border-radius:1.5rem;padding:1.8rem;}
+.calc-slider-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.calc-slider-row label{font-size:.82rem;color:var(--muted);font-weight:600;min-width:80px;}
+.calc-slider-row input{flex:1;min-width:100px;}
+.calc-result{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.calc-card{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:1rem;padding:1rem;text-align:center;}
+.calc-num{font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:900;margin-bottom:.25rem;}
+.calc-label{font-size:.75rem;color:var(--muted);line-height:1.4;}
+/* Houses grid */
+.houses-grid{display:flex;flex-wrap:wrap;gap:5px;max-height:220px;overflow:hidden;padding:.5rem;}
+.house-ico{font-size:1.2rem;transition:filter .4s,transform .3s;}
+.house-ico.off{filter:grayscale(1);opacity:.2;}
+.house-ico.on{filter:none;opacity:1;animation:pop .3s ease;}
+@keyframes pop{0%{transform:scale(0.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* CO2 COMPARADOR */
+.co2-bars{display:flex;flex-direction:column;gap:.8rem;margin-top:1.5rem;}
+.co2-bar-row{display:grid;grid-template-columns:110px 1fr 70px;gap:.8rem;align-items:center;}
+.co2-source{font-size:.82rem;font-weight:600;color:var(--white);}
+.co2-track{background:rgba(255,255,255,.06);border-radius:2rem;height:28px;overflow:hidden;position:relative;}
+.co2-fill{height:100%;border-radius:2rem;display:flex;align-items:center;padding-left:.6rem;font-size:.72rem;font-weight:700;width:0;transition:width 1.5s cubic-bezier(.22,.61,.36,1);white-space:nowrap;overflow:hidden;}
+.co2-val{font-family:'Unbounded',sans-serif;font-size:.78rem;font-weight:700;text-align:right;}
+
+/* MAPA MÉXICO */
+.mapa-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:2.5rem;align-items:start;}
+@media(max-width:700px){.mapa-layout{grid-template-columns:1fr}}
+.mapa-box{background:var(--card);border:1px solid var(--border);border-radius:1.5rem;padding:1.5rem;position:relative;}
+.mapa-box h3{font-family:'Unbounded',sans-serif;font-size:.8rem;color:var(--accent);margin-bottom:1rem;letter-spacing:.05em;}
+.farm-tooltip{position:absolute;background:#0a1628;border:1px solid var(--accent);border-radius:.6rem;padding:.5rem .8rem;font-size:.75rem;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10;}
+.farm-tooltip strong{color:var(--accent);display:block;margin-bottom:.15rem;}
+.park-list{display:flex;flex-direction:column;gap:.7rem;}
+.park-item{display:flex;gap:.8rem;align-items:flex-start;background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:.9rem;padding:.8rem 1rem;cursor:pointer;transition:border-color .2s;}
+.park-item:hover,.park-item.hl{border-color:var(--accent);}
+.park-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 currentColor}50%{box-shadow:0 0 0 6px transparent}}
+.park-item h4{font-size:.85rem;font-weight:700;margin-bottom:.15rem;}
+.park-item span{font-size:.76rem;color:var(--muted);line-height:1.4;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem;margin-bottom:2.5rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:1.2rem;padding:1.3rem;text-align:center;}
+.stat-num{font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.25rem;}
+.stat-label{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+@media(max-width:680px){.charts-grid{grid-template-columns:1fr}}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:1.2rem;padding:1.3rem;}
+.chart-box h3{font-size:.85rem;font-weight:700;margin-bottom:1rem;}
+
+/* MAQUETA */
+.flow-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;margin-bottom:2.5rem;}
+.flow-item{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:1rem;padding:.9rem 1.1rem;text-align:center;flex:1;min-width:90px;max-width:150px;transition:all .4s;}
+.flow-item.lit{border-color:var(--gold);box-shadow:0 0 18px rgba(255,214,0,.15);}
+.flow-fi{font-size:1.8rem;margin-bottom:.35rem;display:block;}
+.flow-n{font-size:.8rem;font-weight:700;margin-bottom:.15rem;}
+.flow-d{font-size:.7rem;color:var(--muted);line-height:1.4;}
+.flow-arrow{font-size:1.3rem;color:var(--accent);opacity:.5;flex-shrink:0;}
+.flow-arrow.gold{color:var(--gold);opacity:1;}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.9rem;}
+.mat-item{display:flex;gap:.8rem;align-items:center;background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:.9rem;padding:.8rem 1rem;transition:border-color .2s;}
+.mat-item:hover{border-color:var(--border);}
+.mat-i{font-size:1.5rem;flex-shrink:0;}
+.mat-n{font-size:.85rem;font-weight:700;margin-bottom:.1rem;}
+.mat-d{font-size:.74rem;color:var(--muted);line-height:1.4;}
+
+/* CONCLUSIÓN */
+#conclusion{max-width:1100px;margin:0 auto;padding:4rem 1.5rem 6rem;text-align:center;}
+.concl-box{background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(0,255,157,.04));border:1px solid var(--border);border-radius:2rem;padding:3rem 2rem;}
+.concl-box .bi{font-size:4rem;margin-bottom:1rem;display:block;}
+.concl-box h2{font-family:'Unbounded',sans-serif;font-size:clamp(1.3rem,4vw,1.9rem);margin-bottom:.9rem;}
+.concl-box p{color:var(--muted);font-size:.92rem;line-height:1.8;max-width:560px;margin:0 auto 1.8rem;}
+.team-tag{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:2rem;padding:.45rem 1.1rem;font-size:.78rem;color:var(--muted);}
+
+/* GITHUB instructions */
+#github{max-width:1100px;margin:0 auto;padding:0 1.5rem 5rem;}
+.gh-box{background:rgba(0,212,255,.04);border:1px solid var(--border);border-radius:1.5rem;padding:2rem;}
+.gh-box h3{font-family:'Unbounded',sans-serif;font-size:1rem;margin-bottom:1.2rem;color:var(--white);}
+.gh-steps{display:flex;flex-direction:column;gap:.7rem;}
+.gh-step{display:flex;gap:1rem;align-items:flex-start;padding:.7rem .9rem;background:var(--card);border-radius:.8rem;}
+.gh-n{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--deep);font-family:'Unbounded',sans-serif;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.gh-step p{font-size:.85rem;line-height:1.6;color:var(--muted);}
+.gh-step strong{color:var(--white);}
+.gh-step code{background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.25);padding:.1rem .4rem;border-radius:.3rem;font-size:.8rem;color:var(--accent);font-family:monospace;}
+
+footer{border-top:1px solid rgba(255,255,255,.06);padding:1.8rem;text-align:center;font-size:.73rem;color:var(--muted);}
+
+/* SVG ANIMATIONS */
+@keyframes gearSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes gearSpinR{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes magSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes windWave{0%{transform:translateX(-20px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateX(120px);opacity:0}}
+@keyframes pulseBr{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes farmPulse{0%,100%{r:6;opacity:.9}50%{r:9;opacity:.5}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚡ EÓLICA</div>
+  <ul>
+    <li><a href="#como">Cómo funciona</a></li>
+    <li><a href="#circuito">Circuito</a></li>
+    <li><a href="#calculadora">Calculadora</a></li>
+    <li><a href="#co2">CO₂</a></li>
+    <li><a href="#mapa">México</a></li>
+    <li><a href="#datos">Datos</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div id="hero">
+  <div class="stars" id="stars"></div>
+  <div class="sky-grad"></div>
+  <div class="wind-particles" id="wparticles"></div>
+  <div class="ground"></div>
+
+  <!-- TURBINE SVG -->
+  <div class="turbine-scene">
+    <svg id="heroSvg" viewBox="0 0 300 400" width="300" height="400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="hglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00d4ff" stop-opacity=".5"/><stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd700" stop-opacity=".8"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient>
+        <linearGradient id="tgrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#78909c"/><stop offset="45%" stop-color="#eceff1"/><stop offset="100%" stop-color="#90a4ae"/></linearGradient>
+        <filter id="bl4"><feGaussianBlur stdDeviation="4"/></filter>
+      </defs>
+      <!-- Mountains bg -->
+      <polygon points="0,355 55,295 95,320 145,268 195,308 255,272 300,298 300,375 0,375" fill="#0a1f0a" opacity=".55"/>
+      <!-- Ground -->
+      <rect x="0" y="368" width="300" height="32" fill="#0d250d"/>
+      <!-- Small turbine bg left -->
+      <line x1="40" y1="348" x2="40" y2="288" stroke="#546e7a" stroke-width="2.5" opacity=".4"/>
+      <circle cx="40" cy="288" r="4" fill="#78909c" opacity=".4"/>
+      <g id="bsL" style="transform-origin:40px 288px;animation:gearSpin 5s linear infinite;" opacity=".32">
+        <rect x="38.5" y="252" width="3" height="36" rx="1.5" fill="#b0bec5"/>
+        <rect x="38.5" y="252" width="3" height="36" rx="1.5" fill="#b0bec5" transform="rotate(120,40,288)"/>
+        <rect x="38.5" y="252" width="3" height="36" rx="1.5" fill="#b0bec5" transform="rotate(240,40,288)"/>
+      </g>
+      <!-- Small turbine bg right -->
+      <line x1="260" y1="352" x2="260" y2="298" stroke="#546e7a" stroke-width="2.5" opacity=".4"/>
+      <circle cx="260" cy="298" r="4" fill="#78909c" opacity=".4"/>
+      <g id="bsR" style="transform-origin:260px 298px;animation:gearSpin 7s linear infinite;" opacity=".32">
+        <rect x="258.5" y="264" width="3" height="34" rx="1.5" fill="#b0bec5"/>
+        <rect x="258.5" y="264" width="3" height="34" rx="1.5" fill="#b0bec5" transform="rotate(120,260,298)"/>
+        <rect x="258.5" y="264" width="3" height="34" rx="1.5" fill="#b0bec5" transform="rotate(240,260,298)"/>
+      </g>
+      <!-- Main tower -->
+      <polygon points="143,368 157,368 153,138 147,138" fill="url(#tgrad)"/>
+      <!-- Nacelle -->
+      <rect x="139" y="130" width="22" height="12" rx="3.5" fill="#cfd8dc"/>
+      <!-- Hub glow -->
+      <circle id="hbGlow" cx="150" cy="136" r="20" fill="url(#hglow)" opacity="0" filter="url(#bl4)"/>
+      <!-- Hub -->
+      <circle cx="150" cy="136" r="8" fill="#eceff1"/>
+      <circle cx="150" cy="136" r="4.5" fill="#b0bec5"/>
+      <circle cx="150" cy="136" r="2" fill="#78909c"/>
+      <!-- Main blades -->
+      <g id="mBlades" style="transform-origin:150px 136px;animation:gearSpin 3s linear infinite;">
+        <path d="M147.5,136 Q144,100 148,68 Q152,64 154,68 Q156,100 152.5,136 Z" fill="#eceff1" opacity=".95"/>
+        <path d="M150,136 Q148,112 149,80 Q150,76 151,80 Q151,112 150,136 Z" fill="white" opacity=".35"/>
+        <path d="M147.5,136 Q144,100 148,68 Q152,64 154,68 Q156,100 152.5,136 Z" fill="#eceff1" opacity=".95" transform="rotate(120,150,136)"/>
+        <path d="M150,136 Q148,112 149,80 Q150,76 151,80 Q151,112 150,136 Z" fill="white" opacity=".35" transform="rotate(120,150,136)"/>
+        <path d="M147.5,136 Q144,100 148,68 Q152,64 154,68 Q156,100 152.5,136 Z" fill="#eceff1" opacity=".95" transform="rotate(240,150,136)"/>
+        <path d="M150,136 Q148,112 149,80 Q150,76 151,80 Q151,112 150,136 Z" fill="white" opacity=".35" transform="rotate(240,150,136)"/>
+      </g>
+      <!-- Wire -->
+      <path id="wireOff" d="M150,368 Q175,368 192,352 Q208,340 215,325" stroke="#546e7a" stroke-width="1.8" fill="none" opacity=".35"/>
+      <path id="wireOn" d="M150,368 Q175,368 192,352 Q208,340 215,325" stroke="#ffd700" stroke-width="1.8" fill="none" opacity="0" stroke-dasharray="8 4"/>
+      <!-- LED -->
+      <circle id="ledHalo" cx="220" cy="318" r="26" fill="url(#lglow)" opacity="0" filter="url(#bl4)"/>
+      <circle id="ledGlass" cx="220" cy="314" r="16" fill="#1a2f3d"/>
+      <circle id="ledShine" cx="220" cy="314" r="10" fill="white" opacity="0"/>
+      <path id="ledFil" d="M214,314 L217,308 L220,314 L223,308 L226,314" stroke="#546e7a" stroke-width="1.5" fill="none"/>
+      <rect x="213" y="328" width="14" height="3" rx="1.5" fill="#546e7a"/>
+      <rect x="215" y="333" width="10" height="3" rx="1.5" fill="#546e7a"/>
+      <rect x="216" y="338" width="8" height="2.5" rx="1.25" fill="#546e7a"/>
+      <!-- Wind arrows -->
+      <g id="wArrows">
+        <g style="animation:windWave 2.2s linear infinite 0s">
+          <line x1="8" y1="130" x2="50" y2="130" stroke="#00d4ff" stroke-width="1.5" opacity=".55"/>
+          <polygon points="50,127 57,130 50,133" fill="#00d4ff" opacity=".55"/>
+        </g>
+        <g style="animation:windWave 2.2s linear infinite .45s">
+          <line x1="8" y1="150" x2="40" y2="150" stroke="#00d4ff" stroke-width="1.2" opacity=".38"/>
+          <polygon points="40,147.5 46,150 40,152.5" fill="#00d4ff" opacity=".38"/>
+        </g>
+        <g style="animation:windWave 2.2s linear infinite .9s">
+          <line x1="8" y1="168" x2="44" y2="168" stroke="#00d4ff" stroke-width="1" opacity=".25"/>
+          <polygon points="44,166 49,168 44,170" fill="#00d4ff" opacity=".25"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- HERO TEXT -->
+  <div class="hero-content">
+    <div class="hero-badge">Proyecto Escolar · Energías Renovables</div>
+    <h1 class="hero-title">ENERGÍA<br>EÓLICA</h1>
+    <p class="hero-sub">El viento convierte energía cinética en electricidad.<br>Nuestra maqueta lo demuestra encendiendo un foco LED real. 💡</p>
+    <div class="wind-panel">
+      <span class="led-ind"><span class="led-dot" id="ledDot"></span><span id="ledLbl">LED apagado</span></span>
+      <span class="wind-label">💨 Viento:</span>
+      <input type="range" id="windSlider" min="0" max="100" value="60">
+      <span class="wind-val" id="windVal">60 km/h</span>
+      <button class="sound-btn" id="soundBtn">🔇 Sonido</button>
+    </div>
+    <div class="scroll-hint">↓ Explora hacia abajo</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CÓMO FUNCIONA ═══════════ -->
+<section class="sec" id="como">
+  <div class="fade-in">
+    <div class="sec-label">Paso a paso</div>
+    <h2 class="sec-title">¿Cómo funciona un aerogenerador?</h2>
+    <p class="sec-sub">Haz clic en cada paso para ver el diagrama animado.</p>
+  </div>
+  <div class="steps-layout fade-in">
+    <div class="steps-list" id="stepsList">
+      <div class="step-item active" data-step="0"><div class="step-num">1</div><div class="step-info"><h3>El viento llega</h3><p>El aire en movimiento lleva energía cinética que impacta las aspas.</p></div></div>
+      <div class="step-item" data-step="1"><div class="step-num">2</div><div class="step-info"><h3>Las aspas giran</h3><p>Perfil aerodinámico crea sustentación y hace girar las aspas.</p></div></div>
+      <div class="step-item" data-step="2"><div class="step-num">3</div><div class="step-info"><h3>Engranajes multiplican</h3><p>Caja multiplicadora: 15 RPM → 1,500 RPM para el generador.</p></div></div>
+      <div class="step-item" data-step="3"><div class="step-num">4</div><div class="step-info"><h3>El generador actúa</h3><p>Imanes + bobinas de cobre → inducción electromagnética → electricidad.</p></div></div>
+      <div class="step-item" data-step="4"><div class="step-num">5</div><div class="step-info"><h3>Electricidad al LED</h3><p>La corriente recorre los cables y enciende nuestro foco LED.</p></div></div>
+    </div>
+    <div class="step-visual" id="stepVisual">
+      <div id="diagArea" style="width:100%;margin-bottom:1rem;"></div>
+      <h3 id="stepTitle">El viento llega</h3>
+      <p id="stepDesc">El aire en movimiento transporta energía cinética. A mayor velocidad del viento, más energía disponible. La velocidad mínima útil es de unos 12 km/h.</p>
+      <span class="step-badge" id="stepBadge">Vel. ideal: 12–90 km/h</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ ENERGÍAS ═══════════ -->
+<section class="sec" id="energias">
+  <div class="fade-in">
+    <div class="sec-label">Contexto global</div>
+    <h2 class="sec-title">Las energías del planeta</h2>
+    <p class="sec-sub">Existen muchas formas de generar electricidad. Algunas se agotan; otras como el viento, son eternas.</p>
+  </div>
+  <div class="en-grid fade-in">
+    <div class="en-card star"><span class="en-icon">💨</span><div class="en-name">Eólica</div><span class="en-tag tag-r">Renovable ⭐</span><div class="en-desc">Nuestro proyecto. Viento → aspas → electricidad sin contaminar.</div></div>
+    <div class="en-card"><span class="en-icon">☀️</span><div class="en-name">Solar</div><span class="en-tag tag-r">Renovable</span><div class="en-desc">Paneles fotovoltaicos convierten luz solar directamente en electricidad.</div></div>
+    <div class="en-card"><span class="en-icon">💧</span><div class="en-name">Hidráulica</div><span class="en-tag tag-r">Renovable</span><div class="en-desc">Presas aprovechan la caída del agua para mover turbinas.</div></div>
+    <div class="en-card"><span class="en-icon">🌋</span><div class="en-name">Geotérmica</div><span class="en-tag tag-r">Renovable</span><div class="en-desc">Calor del interior de la Tierra para generar vapor y electricidad.</div></div>
+    <div class="en-card"><span class="en-icon">🛢️</span><div class="en-name">Petróleo</div><span class="en-tag tag-n">No renovable</span><div class="en-desc">Combustible fósil muy contaminante con reservas limitadas.</div></div>
+    <div class="en-card"><span class="en-icon">⛏️</span><div class="en-name">Carbón</div><span class="en-tag tag-n">No renovable</span><div class="en-desc">El más contaminante. Gran emisor de CO₂ y causante del cambio climático.</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CIRCUITO ═══════════ -->
+<section class="sec" id="circuito">
+  <div class="fade-in">
+    <div class="sec-label">Diagrama interactivo</div>
+    <h2 class="sec-title">El circuito de la maqueta</h2>
+    <p class="sec-sub">Así fluye la corriente desde el dínamo hasta el LED. Pulsa el botón para simularlo.</p>
+  </div>
+  <div class="circ-layout fade-in">
+    <div class="circ-box">
+      <h3>⚡ CIRCUITO ELÉCTRICO</h3>
+      <svg id="circSvg" viewBox="0 0 380 290" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="dg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00d4ff" stop-opacity=".45"/><stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="bg2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd700" stop-opacity=".7"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient>
+          <filter id="gf"><feGaussianBlur stdDeviation="5"/></filter>
+          <pattern id="grid2" patternUnits="userSpaceOnUse" width="20" height="20"><path d="M20,0 L0,0 0,20" fill="none" stroke="rgba(0,212,255,0.05)" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="380" height="290" fill="url(#grid2)" rx="10"/>
+        <!-- Wires -->
+        <polyline id="cw1" points="100,95 275,95 275,135" stroke="#2a3f50" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <polyline id="cw2" points="275,175 275,210 100,210 100,135" stroke="#2a3f50" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Voltage label -->
+        <rect x="155" y="77" width="70" height="22" rx="6" fill="#0a1628" stroke="rgba(0,212,255,.2)" stroke-width="1"/>
+        <text id="vLabel" x="190" y="92" text-anchor="middle" fill="#5a7a99" font-size="11" font-weight="bold" font-family="Outfit,sans-serif">0.0 V</text>
+        <!-- Dynamo -->
+        <circle id="cDynH" cx="100" cy="115" r="36" fill="url(#dg)" opacity="0" filter="url(#gf)"/>
+        <circle cx="100" cy="115" r="32" fill="#0a1628" stroke="#1565c0" stroke-width="2"/>
+        <circle cx="100" cy="115" r="24" fill="#0d1f3c" stroke="#1976d2" stroke-width="1.5"/>
+        <g id="dynR" style="transform-origin:100px 115px;animation:magSpin 2s linear infinite paused;">
+          <ellipse cx="100" cy="115" rx="17" ry="7" fill="#0d47a1" stroke="#1565c0" stroke-width="1"/>
+          <ellipse cx="100" cy="115" rx="17" ry="7" fill="#b71c1c" stroke="#c62828" stroke-width="1" transform="rotate(90,100,115)"/>
+          <text x="94" y="112" fill="#90caf9" font-size="7" font-weight="bold" font-family="Outfit">N</text>
+          <text x="94" y="124" fill="#ef9a9a" font-size="7" font-weight="bold" font-family="Outfit">S</text>
+        </g>
+        <ellipse cx="100" cy="115" rx="30" ry="30" fill="none" stroke="#37474f" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="100" y="158" text-anchor="middle" fill="#5a7a99" font-size="10" font-weight="bold" font-family="Outfit">DÍNAMO</text>
+        <!-- Wind mini -->
+        <g id="mWind" style="transform-origin:44px 115px;animation:gearSpin 3s linear infinite paused;" opacity=".7">
+          <rect x="42.5" y="96" width="3" height="19" rx="1.5" fill="#b0bec5"/>
+          <rect x="42.5" y="96" width="3" height="19" rx="1.5" fill="#b0bec5" transform="rotate(120,44,115)"/>
+          <rect x="42.5" y="96" width="3" height="19" rx="1.5" fill="#b0bec5" transform="rotate(240,44,115)"/>
+        </g>
+        <circle cx="44" cy="115" r="4" fill="#90a4ae" opacity=".7"/>
+        <line x1="60" y1="115" x2="68" y2="115" stroke="#37474f" stroke-width="2" stroke-dasharray="3 2"/>
+        <!-- Electrons top -->
+        <circle id="e1a" r="5" fill="#00d4ff" opacity="0"><animateMotion id="am1a" dur="1.8s" repeatCount="indefinite" begin="indefinite" path="M100,95 L275,95 L275,135"/></circle>
+        <circle id="e1b" r="5" fill="#00d4ff" opacity="0"><animateMotion id="am1b" dur="1.8s" begin="indefinite" repeatCount="indefinite" path="M100,95 L275,95 L275,135"><animate attributeName="opacity" values="0;1;1;0" dur="1.8s" repeatCount="indefinite" begin="0.6s"/></animateMotion></circle>
+        <circle id="e1c" r="5" fill="#00d4ff" opacity="0"><animateMotion id="am1c" dur="1.8s" begin="indefinite" repeatCount="indefinite" path="M100,95 L275,95 L275,135"><animate attributeName="opacity" values="0;1;1;0" dur="1.8s" repeatCount="indefinite" begin="1.2s"/></animateMotion></circle>
+        <!-- Electrons bottom -->
+        <circle id="e2a" r="5" fill="#00ff9d" opacity="0"><animateMotion id="am2a" dur="1.8s" repeatCount="indefinite" begin="indefinite" path="M275,210 L100,210 L100,135"/></circle>
+        <circle id="e2b" r="5" fill="#00ff9d" opacity="0"><animateMotion id="am2b" dur="1.8s" begin="indefinite" repeatCount="indefinite" path="M275,210 L100,210 L100,135"><animate attributeName="opacity" values="0;1;1;0" dur="1.8s" repeatCount="indefinite" begin="0.9s"/></animateMotion></circle>
+        <!-- LED -->
+        <circle id="cBH" cx="275" cy="155" r="36" fill="url(#bg2)" opacity="0" filter="url(#gf)"/>
+        <circle id="cBG" cx="275" cy="150" r="24" fill="#1a2f3d" stroke="#37474f" stroke-width="2"/>
+        <circle id="cBS" cx="275" cy="150" r="14" fill="white" opacity="0"/>
+        <path id="cFil" d="M268,150 L271.5,143 L275,150 L278.5,143 L282,150" stroke="#546e7a" stroke-width="2" fill="none"/>
+        <rect x="268" y="172" width="14" height="3.5" rx="1.75" fill="#37474f"/>
+        <rect x="270" y="177" width="10" height="3.5" rx="1.75" fill="#37474f"/>
+        <text x="275" y="200" text-anchor="middle" fill="#5a7a99" font-size="10" font-weight="bold" font-family="Outfit">LED</text>
+        <text x="190" y="228" text-anchor="middle" fill="#2a3f50" font-size="9" font-family="Outfit">corriente de retorno (verde)</text>
+      </svg>
+      <div class="btn-row">
+        <button class="btn btn-on" id="btnOn">💨 Activar viento</button>
+        <button class="btn btn-off" id="btnOff">⬛ Detener</button>
+      </div>
+    </div>
+    <div>
+      <div class="sec-label" style="margin-bottom:.4rem;">El principio detrás de todo</div>
+      <h3 style="font-family:'Unbounded',sans-serif;font-size:1rem;margin-bottom:.9rem;line-height:1.3;">Inducción electromagnética</h3>
+      <p style="color:var(--muted);font-size:.87rem;line-height:1.8;margin-bottom:1rem;">Cuando un imán gira cerca de una bobina de cobre, los electrones del cobre se mueven. Ese movimiento <em style="color:var(--white);">es</em> la electricidad. Michael Faraday lo descubrió en 1831.</p>
+      <p style="color:var(--muted);font-size:.87rem;line-height:1.8;margin-bottom:1.5rem;">En nuestra maqueta las aspas giran el motor (dínamo). El dínamo tiene imanes y bobinas dentro que producen corriente al girar.</p>
+      <div class="fact-cards">
+        <div class="fact-card"><div class="fi">🔵</div><div><h4>Polo Norte del imán</h4><span>Empuja los electrones en una dirección → genera corriente</span></div></div>
+        <div class="fact-card"><div class="fi">🔴</div><div><h4>Polo Sur del imán</h4><span>Los jala en dirección opuesta → corriente alterna (CA)</span></div></div>
+        <div class="fact-card"><div class="fi">💡</div><div><h4>Foco LED</h4><span>Convierte la corriente eléctrica en luz visible con muy poca energía</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CALCULADORA DE HOGARES ═══════════ -->
+<section class="sec" id="calculadora">
+  <div class="fade-in">
+    <div class="sec-label">Simulación interactiva</div>
+    <h2 class="sec-title">¿Cuántos hogares puede alimentar?</h2>
+    <p class="sec-sub">Ajusta la velocidad del viento y el tamaño de la turbina para ver cuántas casas podrías iluminar.</p>
+  </div>
+  <div class="calc-layout fade-in">
+    <div class="calc-box">
+      <div class="calc-slider-row">
+        <label>💨 Viento</label>
+        <input type="range" id="calcWind" min="0" max="100" value="55" style="flex:1">
+        <span id="calcWindVal" style="font-family:'Unbounded',sans-serif;font-size:.85rem;color:var(--accent);min-width:70px;text-align:right;">55 km/h</span>
+      </div>
+      <div class="calc-slider-row">
+        <label>🏗️ Turbina</label>
+        <input type="range" id="calcSize" min="1" max="3" step="1" value="2" style="flex:1">
+        <span id="calcSizeLbl" style="font-size:.82rem;color:var(--muted);min-width:70px;text-align:right;">2.5 MW</span>
+      </div>
+      <div class="calc-result">
+        <div class="calc-card">
+          <div class="calc-num" id="calcHomes" style="color:var(--accent);">0</div>
+          <div class="calc-label">🏠 Hogares con electricidad</div>
+        </div>
+        <div class="calc-card">
+          <div class="calc-num" id="calcLEDs" style="color:var(--gold);">0</div>
+          <div class="calc-label">💡 LEDs que enciende nuestra maqueta</div>
+        </div>
+        <div class="calc-card">
+          <div class="calc-num" id="calcTrees" style="color:var(--green);">0</div>
+          <div class="calc-label">🌳 Árboles equivalentes al año</div>
+        </div>
+        <div class="calc-card">
+          <div class="calc-num" id="calcCO2" style="color:var(--orange);">0 t</div>
+          <div class="calc-label">💨 CO₂ evitado vs. carbón al año</div>
+        </div>
+      </div>
+    </div>
+    <!-- Houses display -->
+    <div>
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:.7rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">🏠 Hogares encendidos</p>
+      <div class="houses-grid" id="housesGrid"></div>
+      <p style="font-size:.74rem;color:var(--muted);margin-top:.6rem;text-align:center;" id="houseNote">Mueve el slider para ver las casas encenderse</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ COMPARADOR CO₂ ═══════════ -->
+<section class="sec" id="co2">
+  <div class="fade-in">
+    <div class="sec-label">Impacto ambiental</div>
+    <h2 class="sec-title">Comparador de emisiones de CO₂</h2>
+    <p class="sec-sub">Gramos de CO₂ emitidos por cada kWh de electricidad generada según la fuente.</p>
+  </div>
+  <div class="fade-in">
+    <div class="co2-bars" id="co2Bars">
+      <!-- Generated by JS -->
+    </div>
+    <div style="margin-top:1.8rem;padding:1.2rem 1.5rem;background:rgba(0,255,157,.06);border:1px solid rgba(0,255,157,.2);border-radius:1rem;display:flex;gap:.8rem;align-items:center;">
+      <span style="font-size:1.8rem;">🌍</span>
+      <p style="font-size:.88rem;color:var(--muted);line-height:1.7;">Una turbina eólica de 2.5 MW evita la emisión de más de <strong style="color:var(--green);">3,000 toneladas de CO₂</strong> al año comparada con una central de carbón. Eso equivale a plantar <strong style="color:var(--green);">150,000 árboles.</strong></p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ MAPA MÉXICO ═══════════ -->
+<section class="sec" id="mapa">
+  <div class="fade-in">
+    <div class="sec-label">México eólico</div>
+    <h2 class="sec-title">Parques eólicos en México</h2>
+    <p class="sec-sub">México tiene enorme potencial eólico. Haz clic en los puntos del mapa para conocer cada parque.</p>
+  </div>
+  <div class="mapa-layout fade-in">
+    <div class="mapa-box">
+      <h3>🗺️ MAPA DE PARQUES EÓLICOS</h3>
+      <div id="farmTooltip" class="farm-tooltip"><strong id="ttName"></strong><span id="ttInfo"></span></div>
+      <svg id="mapaSvg" viewBox="0 0 480 360" width="100%" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer;">
+        <defs>
+          <radialGradient id="mapBg" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#0a1a2e"/><stop offset="100%" stop-color="#060f1e"/></radialGradient>
+        </defs>
+        <rect width="480" height="360" fill="url(#mapBg)" rx="12"/>
+        <!-- Ocean fill -->
+        <rect width="480" height="360" fill="rgba(0,50,100,.15)" rx="12"/>
+        <!-- BAJA CALIFORNIA peninsula -->
+        <polygon id="baja" points="62,28 67,19 68,11 62,5 54,6 45,11 37,22 30,35 23,52 17,72 12,94 9,116 8,137 10,155 14,170 20,180 27,185 35,183 42,176 46,165 49,152 52,138 55,124 60,112 66,101 72,93 76,86 76,78 72,70 66,63 63,55 65,47 70,40 70,34 66,30"
+          fill="#0f2a18" stroke="#1a4d28" stroke-width="1.2" stroke-linejoin="round"/>
+        <!-- MAINLAND MEXICO -->
+        <polygon id="mainland" points="95,30 132,22 175,18 220,18 266,22 310,28 355,35 388,45 410,62 423,82 430,104 427,126 418,145 406,162 395,175 383,186 372,196 364,206 360,215 364,224 375,232 388,237 400,238 411,235 421,228 425,218 425,208 420,200 415,193 414,186 418,180 427,177 436,177 442,182 443,191 438,200 430,209 424,220 422,231 425,242 432,252 437,258 440,264 436,270 428,272 418,270 408,266 400,262 392,256 384,253 374,252 362,256 347,260 331,263 314,264 296,263 279,259 263,254 248,246 235,237 222,226 212,215 201,203 191,190 181,176 171,162 161,147 151,131 142,115 134,98 126,80 120,64 115,50 110,40 103,33"
+          fill="#0f2a18" stroke="#1a4d28" stroke-width="1.2" stroke-linejoin="round"/>
+        <!-- State borders (simplified) -->
+        <line x1="312" y1="28" x2="355" y2="35" stroke="#1a4d28" stroke-width=".5" opacity=".5"/>
+        <line x1="266" y1="22" x2="310" y2="28" stroke="#1a4d28" stroke-width=".5" opacity=".5"/>
+        <!-- Compass rose -->
+        <text x="452" y="22" fill="#2a4a5a" font-size="11" font-family="Outfit" text-anchor="middle">N</text>
+        <line x1="452" y1="25" x2="452" y2="35" stroke="#2a4a5a" stroke-width="1"/>
+        <!-- WIND FARM DOTS -->
+        <!-- 1. La Rumorosa, BC -->
+        <circle class="farm-dot" data-id="0" cx="38" cy="162" r="7" fill="#00d4ff" opacity=".85" style="animation:farmPulse 2s ease-in-out infinite 0s;cursor:pointer;"/>
+        <!-- 2. Tamaulipas -->
+        <circle class="farm-dot" data-id="1" cx="390" cy="78" r="7" fill="#00d4ff" opacity=".85" style="animation:farmPulse 2s ease-in-out infinite .3s;cursor:pointer;"/>
+        <!-- 3. Nuevo León -->
+        <circle class="farm-dot" data-id="2" cx="362" cy="94" r="6" fill="#00d4ff" opacity=".85" style="animation:farmPulse 2s ease-in-out infinite .6s;cursor:pointer;"/>
+        <!-- 4. Zacatecas -->
+        <circle class="farm-dot" data-id="3" cx="248" cy="118" r="6" fill="#00d4ff" opacity=".85" style="animation:farmPulse 2s ease-in-out infinite .9s;cursor:pointer;"/>
+        <!-- 5. Jalisco -->
+        <circle class="farm-dot" data-id="4" cx="183" cy="183" r="6" fill="#00d4ff" opacity=".85" style="animation:farmPulse 2s ease-in-out infinite 1.2s;cursor:pointer;"/>
+        <!-- 6. Oaxaca (Istmo) -->
+        <circle class="farm-dot" data-id="5" cx="330" cy="215" r="9" fill="#00ff9d" opacity=".9" style="animation:farmPulse 1.5s ease-in-out infinite 0s;cursor:pointer;"/>
+        <!-- 7. Yucatán -->
+        <circle class="farm-dot" data-id="6" cx="418" cy="225" r="6" fill="#00d4ff" opacity=".85" style="animation:farmPulse 2s ease-in-out infinite 1.5s;cursor:pointer;"/>
+        <!-- 8. Veracruz -->
+        <circle class="farm-dot" data-id="7" cx="392" cy="170" r="5" fill="#00d4ff" opacity=".75" style="animation:farmPulse 2s ease-in-out infinite 1.8s;cursor:pointer;"/>
+        <!-- Labels -->
+        <text x="55" y="158" fill="rgba(0,212,255,.7)" font-size="8" font-family="Outfit">La Rumorosa</text>
+        <text x="405" y="72" fill="rgba(0,212,255,.7)" font-size="8" font-family="Outfit">Tamaulipas</text>
+        <text x="340" y="215" fill="rgba(0,255,157,.8)" font-size="8" font-family="Outfit" font-weight="bold">Istmo Teh.</text>
+        <text x="432" y="220" fill="rgba(0,212,255,.7)" font-size="8" font-family="Outfit">Yucatán</text>
+        <!-- Gulf of Mexico label -->
+        <text x="340" y="118" fill="rgba(0,100,180,.5)" font-size="10" font-family="Outfit" text-anchor="middle" font-style="italic">Golfo de México</text>
+        <!-- Pacific label -->
+        <text x="65" y="250" fill="rgba(0,100,180,.4)" font-size="9" font-family="Outfit" text-anchor="middle" font-style="italic">Océano Pacífico</text>
+        <!-- Legend -->
+        <circle cx="18" cy="310" r="6" fill="#00ff9d" opacity=".85"/>
+        <text x="28" y="314" fill="rgba(255,255,255,.6)" font-size="9" font-family="Outfit">Mayor capacidad</text>
+        <circle cx="18" cy="328" r="6" fill="#00d4ff" opacity=".85"/>
+        <text x="28" y="332" fill="rgba(255,255,255,.6)" font-size="9" font-family="Outfit">Parque eólico activo</text>
+      </svg>
+    </div>
+    <!-- Park list -->
+    <div>
+      <p style="font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1rem;">Principales parques</p>
+      <div class="park-list" id="parkList">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ DATOS ═══════════ -->
+<section class="sec" id="datos">
+  <div class="fade-in">
+    <div class="sec-label">Datos globales</div>
+    <h2 class="sec-title">La eólica en números</h2>
+    <p class="sec-sub">Cifras que muestran el crecimiento imparable de la energía del viento en el mundo.</p>
+  </div>
+  <div class="stats-row fade-in">
+    <div class="stat-card"><div class="stat-num" id="cnt1">0</div><div class="stat-label">GW de capacidad eólica mundial instalada (2023)</div></div>
+    <div class="stat-card"><div class="stat-num" id="cnt2">0%</div><div class="stat-label">de la electricidad mundial proviene del viento</div></div>
+    <div class="stat-card"><div class="stat-num" id="cnt3">0</div><div class="stat-label">años de vida útil de un aerogenerador moderno</div></div>
+    <div class="stat-card"><div class="stat-num" id="cnt4">0 g</div><div class="stat-label">de CO₂ emitido por kWh de energía eólica</div></div>
+  </div>
+  <div class="charts-grid fade-in">
+    <div class="chart-box"><h3>📈 Crecimiento eólico mundial (GW)</h3><canvas id="lineChart" style="max-height:190px"></canvas></div>
+    <div class="chart-box"><h3>🌍 Mix energético global 2023</h3><canvas id="donutChart" style="max-height:190px"></canvas></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ MAQUETA ═══════════ -->
+<section class="sec" id="maqueta">
+  <div class="fade-in">
+    <div class="sec-label">Nuestro proyecto</div>
+    <h2 class="sec-title">La maqueta eólica</h2>
+    <p class="sec-sub">El mismo principio que mueve parques eólicos, demostrado a pequeña escala con un LED.</p>
+  </div>
+  <div class="flow-row fade-in" id="flowRow">
+    <div class="flow-item" data-fi="0"><span class="flow-fi">💨</span><div class="flow-n">Viento</div><div class="flow-d">Energía cinética</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item" data-fi="1"><span class="flow-fi">✈️</span><div class="flow-n">Aspas</div><div class="flow-d">Capturan movimiento</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item" data-fi="2"><span class="flow-fi">⚙️</span><div class="flow-n">Dínamo</div><div class="flow-d">Genera electricidad</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item" data-fi="3"><span class="flow-fi">🔌</span><div class="flow-n">Cables</div><div class="flow-d">Conducen la corriente</div></div>
+    <div class="flow-arrow gold">→</div>
+    <div class="flow-item lit" data-fi="4"><span class="flow-fi">💡</span><div class="flow-n" style="color:var(--gold)">Foco LED</div><div class="flow-d">¡Se enciende!</div></div>
+  </div>
+  <div class="mat-grid fade-in">
+    <div class="mat-item"><div class="mat-i">⚙️</div><div><div class="mat-n">Motor / Dínamo</div><div class="mat-d">Convierte rotación en electricidad por inducción electromagnética</div></div></div>
+    <div class="mat-item"><div class="mat-i">🪵</div><div><div class="mat-n">Base de madera o cartón</div><div class="mat-d">Sostiene y da estructura al aerogenerador</div></div></div>
+    <div class="mat-item"><div class="mat-i">✈️</div><div><div class="mat-n">Aspas de plástico / palitos</div><div class="mat-d">Captan la energía cinética del viento y la transmiten al eje</div></div></div>
+    <div class="mat-item"><div class="mat-i">🔌</div><div><div class="mat-n">Cables conductores</div><div class="mat-d">Transportan la corriente eléctrica generada hasta el LED</div></div></div>
+    <div class="mat-item"><div class="mat-i">💡</div><div><div class="mat-n">Foco LED</div><div class="mat-d">Se ilumina al recibir corriente, demostrando la generación exitosa</div></div></div>
+    <div class="mat-item"><div class="mat-i">🌀</div><div><div class="mat-n">Ventilador (simulador)</div><div class="mat-d">Simula el viento en la exposición para hacer girar las aspas</div></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CONCLUSIÓN ═══════════ -->
+<section id="conclusion">
+  <div class="concl-box fade-in">
+    <span class="bi">🌬️💡</span>
+    <h2>La energía del futuro ya existe</h2>
+    <p>La energía eólica es limpia, inagotable y cada vez más accesible. Nuestra maqueta demuestra que con un motor, unas aspas y cables, el viento puede convertirse en luz real. El mismo principio alimenta ciudades enteras.</p>
+    <div class="team-tag">⚡ Proyecto Escolar · Energías Renovables del Planeta</div>
+  </div>
+</section>
+
+<!-- ═══════════ GITHUB INSTRUCTIONS ═══════════ -->
+<div id="github" style="margin-top:1rem;">
+  <div class="gh-box">
+    <h3>🚀 Cómo publicar en GitHub Pages (link compartible gratis)</h3>
+    <div class="gh-steps">
+      <div class="gh-step"><div class="gh-n">1</div><p>Ve a <strong>github.com</strong> → crea una cuenta gratuita si no tienes una.</p></div>
+      <div class="gh-step"><div class="gh-n">2</div><p>Haz clic en <strong>"New repository"</strong> → ponle el nombre que quieras, ej. <code>eolica-proyecto</code> → marca <strong>Public</strong> → clic en <strong>Create repository</strong>.</p></div>
+      <div class="gh-step"><div class="gh-n">3</div><p>En tu nuevo repo, haz clic en <strong>"uploading an existing file"</strong> → arrastra el archivo <code>index.html</code> → clic en <strong>Commit changes</strong>.</p></div>
+      <div class="gh-step"><div class="gh-n">4</div><p>Ve a <strong>Settings</strong> (arriba del repo) → menú izquierdo <strong>Pages</strong> → en "Branch" selecciona <code>main</code> → clic en <strong>Save</strong>.</p></div>
+      <div class="gh-step"><div class="gh-n">5</div><p>Espera 1-2 minutos. Tu link será: <code>https://TU-USUARIO.github.io/eolica-proyecto</code> ¡Compártelo con quien quieras! 🎉</p></div>
+    </div>
+  </div>
+</div>
+
+<footer>Proyecto escolar sobre energías renovables · Energía Eólica · Hecho con 💨 y mucha ciencia</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// STARS + WIND PARTICLES
+// ═══════════════════════════════════════════
+const starsEl=document.getElementById('stars');
+for(let i=0;i<130;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2.5+.8;s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${Math.random()*4+2}s;--dl:${Math.random()*6}s;--op:${Math.random()*.7+.2}`;starsEl.appendChild(s);}
+const wpEl=document.getElementById('wparticles');
+for(let i=0;i<20;i++){const p=document.createElement('div');p.className='wp';p.style.cssText=`--wd:${Math.random()*4+3}s;--wdl:${Math.random()*5}s;--ww:${Math.random()*100+50}px;--wt:${Math.random()*70+10}%`;wpEl.appendChild(p);}
+
+// ═══════════════════════════════════════════
+// SOUND (Web Audio API)
+// ═══════════════════════════════════════════
+let audioCtx,gainNode,filterNode,audioReady=false,soundOn=false;
+const soundBtn=document.getElementById('soundBtn');
+
+function initAudio(){
+  if(audioReady)return;
+  try{
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const bufSz=audioCtx.sampleRate*3;
+    const buf=audioCtx.createBuffer(1,bufSz,audioCtx.sampleRate);
+    const d=buf.getChannelData(0);
+    // Pink noise approximation
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0;
+    for(let i=0;i<bufSz;i++){
+      const white=Math.random()*2-1;
+      b0=.99886*b0+white*.0555179;b1=.99332*b1+white*.0750759;
+      b2=.96900*b2+white*.1538520;b3=.86650*b3+white*.3104856;
+      b4=.55000*b4+white*.5329522;b5=-.7616*b5-white*.0168980;
+      d[i]=(b0+b1+b2+b3+b4+b5+white*.5362)*0.11;
+    }
+    const src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
+    filterNode=audioCtx.createBiquadFilter();filterNode.type='bandpass';filterNode.frequency.value=400;filterNode.Q.value=0.6;
+    const f2=audioCtx.createBiquadFilter();f2.type='lowpass';f2.frequency.value=800;
+    gainNode=audioCtx.createGain();gainNode.gain.value=0;
+    src.connect(filterNode);filterNode.connect(f2);f2.connect(gainNode);gainNode.connect(audioCtx.destination);
+    src.start();audioReady=true;
+  }catch(e){console.warn('Audio no disponible');}
+}
+
+function setSound(speed){
+  if(!audioReady||!soundOn)return;
+  const vol=speed<5?0:Math.min(.28,speed/100*.32);
+  gainNode.gain.setTargetAtTime(vol,audioCtx.currentTime,.5);
+  filterNode.frequency.setTargetAtTime(180+speed*9,audioCtx.currentTime,.3);
+}
+
+soundBtn.addEventListener('click',()=>{
+  initAudio();
+  soundOn=!soundOn;
+  soundBtn.textContent=soundOn?'🔊 Sonido':'🔇 Sonido';
+  if(!soundOn&&audioReady){gainNode.gain.setTargetAtTime(0,audioCtx.currentTime,.3);}
+  else{setSound(parseInt(document.getElementById('windSlider').value));}
+});
+
+// ═══════════════════════════════════════════
+// WIND SLIDER → HERO TURBINE
+// ═══════════════════════════════════════════
+const slider=document.getElementById('windSlider');
+const windVal=document.getElementById('windVal');
+const ledDot=document.getElementById('ledDot');
+const ledLbl=document.getElementById('ledLbl');
+const mBlades=document.getElementById('mBlades');
+const bsL=document.getElementById('bsL');
+const bsR=document.getElementById('bsR');
+const hbGlow=document.getElementById('hbGlow');
+const wireOn=document.getElementById('wireOn');
+const ledGlass=document.getElementById('ledGlass');
+const ledShine=document.getElementById('ledShine');
+const ledHalo=document.getElementById('ledHalo');
+const ledFil=document.getElementById('ledFil');
+
+function updateWind(val){
+  windVal.textContent=val+' km/h';
+  slider.style.setProperty('--pct',val+'%');
+  const isOn=val>=30;
+  const dur=val<5?'99s':Math.max(.5,10-val*.09)+'s';
+  [mBlades,bsL,bsR].forEach(el=>{el.style.animationDuration=dur;el.style.animationPlayState=val<5?'paused':'running';});
+  hbGlow.setAttribute('opacity',isOn?(val/250).toFixed(2):'0');
+  wireOn.setAttribute('opacity',isOn?'.85':'0');
+  ledGlass.setAttribute('fill',isOn?'#fff176':'#1a2f3d');
+  ledShine.setAttribute('opacity',isOn?'.6':'0');
+  ledHalo.setAttribute('opacity',isOn?'.9':'0');
+  ledFil.setAttribute('stroke',isOn?'#ffa000':'#546e7a');
+  ledDot.className='led-dot'+(isOn?' on':'');
+  ledLbl.textContent=isOn?'⚡ LED encendido':'LED apagado';
+  setSound(val);
+}
+slider.addEventListener('input',()=>updateWind(parseInt(slider.value)));
+updateWind(60);
+
+// ═══════════════════════════════════════════
+// STEP DIAGRAMS
+// ═══════════════════════════════════════════
+const diagrams=[
+`<svg viewBox="0 0 260 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <g style="animation:windWave 2s linear infinite 0s"><rect x="10" y="48" width="88" height="6" rx="3" fill="#00d4ff" opacity=".8"/><polygon points="98,45 112,51 98,57" fill="#00d4ff"/></g>
+  <g style="animation:windWave 2s linear infinite .35s"><rect x="10" y="74" width="68" height="4" rx="2" fill="#00d4ff" opacity=".5"/><polygon points="78,71.5 90,74 78,76.5" fill="#00d4ff" opacity=".5"/></g>
+  <g style="animation:windWave 2s linear infinite .7s"><rect x="10" y="98" width="78" height="3" rx="1.5" fill="#00d4ff" opacity=".35"/><polygon points="88,96 98,98 88,100" fill="#00d4ff" opacity=".35"/></g>
+  <g style="animation:windWave 2s linear infinite 1.05s"><rect x="10" y="118" width="55" height="2.5" rx="1.25" fill="#00d4ff" opacity=".22"/><polygon points="65,116.75 74,118 65,119.25" fill="#00d4ff" opacity=".22"/></g>
+  <text x="148" y="52" fill="#00d4ff" font-size="13" font-weight="bold" font-family="Outfit,sans-serif">Viento</text>
+  <text x="148" y="70" fill="#5a7a99" font-size="10" font-family="Outfit,sans-serif">Energía cinética</text>
+  <text x="148" y="88" fill="#5a7a99" font-size="10" font-family="Outfit,sans-serif">del aire en movimiento</text>
+  <rect x="138" y="108" width="95" height="26" rx="7" fill="rgba(0,212,255,.08)" stroke="rgba(0,212,255,.2)" stroke-width="1"/>
+  <text x="185" y="125" text-anchor="middle" fill="#00d4ff" font-size="11" font-weight="bold" font-family="Outfit,sans-serif">12 – 90 km/h</text>
+</svg>`,
+`<svg viewBox="0 0 260 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <path d="M30,75 Q80,42 190,68 Q218,73 228,75 Q218,77 190,82 Q80,108 30,75 Z" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1.5"/>
+  <path d="M30,75 Q80,52 175,70 Q195,73 215,74" fill="none" stroke="white" stroke-width="1" opacity=".4"/>
+  <g style="animation:windWave 1.8s linear infinite 0s"><path d="M8,42 Q100,32 248,45" fill="none" stroke="#00d4ff" stroke-width="1.5" opacity=".6"/></g>
+  <g style="animation:windWave 1.8s linear infinite .25s"><path d="M8,28 Q105,20 248,30" fill="none" stroke="#00d4ff" stroke-width="1" opacity=".38"/></g>
+  <g style="animation:windWave 1.8s linear infinite .15s"><path d="M8,108 Q100,118 248,105" fill="none" stroke="#00d4ff" stroke-width="1.5" opacity=".6"/></g>
+  <g style="animation:windWave 1.8s linear infinite .4s"><path d="M8,124 Q105,132 248,120" fill="none" stroke="#00d4ff" stroke-width="1" opacity=".38"/></g>
+  <text x="88" y="74" fill="#263238" font-size="9" font-weight="bold" font-family="Outfit,sans-serif">ASPA (sección)</text>
+  <text x="14" y="22" fill="#00d4ff" font-size="8" font-family="Outfit,sans-serif">Baja presión → sustentación ↑</text>
+  <text x="14" y="143" fill="#5a7a99" font-size="8" font-family="Outfit,sans-serif">Alta presión (más lento)</text>
+  <line x1="130" y1="98" x2="130" y2="60" stroke="#00ff9d" stroke-width="2"/>
+  <polygon points="126,62 130,52 134,62" fill="#00ff9d"/>
+  <text x="138" y="78" fill="#00ff9d" font-size="9" font-family="Outfit,sans-serif">Lift ↑</text>
+</svg>`,
+`<svg viewBox="0 0 260 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <g style="transform-origin:75px 75px;animation:gearSpin 4s linear infinite;">
+    <circle cx="75" cy="75" r="42" fill="#1a2f3d" stroke="#1565c0" stroke-width="2"/>
+    <circle cx="75" cy="75" r="34" fill="#0d1f3c" stroke="#1976d2" stroke-width="1.5"/>
+    <circle cx="75" cy="75" r="8" fill="#1565c0"/>
+    ${Array.from({length:11},(_,i)=>{const a=i*32.7,r=42,or=49,ra=a*Math.PI/180;const x1=75+r*Math.cos(ra),y1=75+r*Math.sin(ra),x2=75+or*Math.cos(ra),y2=75+or*Math.sin(ra);return`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1565c0" stroke-width="8" stroke-linecap="round"/>`;}).join('')}
+    <text x="75" y="80" text-anchor="middle" fill="#5a7a99" font-size="9" font-family="Outfit">15 RPM</text>
+  </g>
+  <g style="transform-origin:170px 75px;animation:gearSpinR 1.2s linear infinite;">
+    <circle cx="170" cy="75" r="21" fill="#1a2f3d" stroke="#388e3c" stroke-width="2"/>
+    <circle cx="170" cy="75" r="15" fill="#0d1f3c" stroke="#43a047" stroke-width="1.5"/>
+    <circle cx="170" cy="75" r="5" fill="#388e3c"/>
+    ${Array.from({length:8},(_,i)=>{const a=i*45,r=21,or=27,ra=a*Math.PI/180;const x1=170+r*Math.cos(ra),y1=75+r*Math.sin(ra),x2=170+or*Math.cos(ra),y2=75+or*Math.sin(ra);return`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#388e3c" stroke-width="6" stroke-linecap="round"/>`;}).join('')}
+    <text x="170" y="80" text-anchor="middle" fill="#5a7a99" font-size="8" font-family="Outfit">1500</text>
+  </g>
+  <text x="75" y="132" text-anchor="middle" fill="#5a7a99" font-size="8" font-family="Outfit">Eje baja vel.</text>
+  <text x="170" y="115" text-anchor="middle" fill="#00ff9d" font-size="8" font-family="Outfit">Alta vel. →</text>
+  <text x="170" y="126" text-anchor="middle" fill="#00ff9d" font-size="8" font-family="Outfit">generador</text>
+</svg>`,
+`<svg viewBox="0 0 260 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="gg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00d4ff" stop-opacity=".25"/><stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="110" cy="75" r="58" fill="#0a1628" stroke="#1976d2" stroke-width="2"/>
+  ${Array.from({length:6},(_,i)=>{const a=i*60,ra=a*Math.PI/180,r=48,x=110+r*Math.cos(ra),y=75+r*Math.sin(ra);return`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="13" ry="6" fill="#0d2444" stroke="#1565c0" stroke-width="1.5" transform="rotate(${a},${x.toFixed(1)},${y.toFixed(1)})"/>`;}).join('')}
+  <g style="transform-origin:110px 75px;animation:magSpin 2s linear infinite;">
+    <ellipse cx="110" cy="75" rx="30" ry="13" fill="#b71c1c" stroke="#c62828" stroke-width="1.5"/>
+    <ellipse cx="110" cy="75" rx="30" ry="13" fill="#0d47a1" stroke="#1565c0" stroke-width="1.5" transform="rotate(90,110,75)"/>
+    <circle cx="110" cy="75" r="7" fill="#263238"/>
+    <text x="98" y="72" fill="#ef9a9a" font-size="8" font-weight="bold" font-family="Outfit">N</text>
+    <text x="120" y="72" fill="#90caf9" font-size="8" font-weight="bold" font-family="Outfit">S</text>
+  </g>
+  <circle cx="110" cy="75" r="52" fill="url(#gg)" style="animation:pulseBr 1.5s ease-in-out infinite"/>
+  <line x1="168" y1="75" x2="220" y2="75" stroke="#00d4ff" stroke-width="2" stroke-dasharray="8,4"><animate attributeName="stroke-dashoffset" from="48" to="0" dur="1s" repeatCount="indefinite"/></line>
+  <text x="194" y="65" text-anchor="middle" fill="#00d4ff" font-size="10" font-family="Outfit">⚡ ~AC</text>
+  <text x="110" y="148" text-anchor="middle" fill="#5a7a99" font-size="8" font-family="Outfit">Generador — Inducción electromagnética (Faraday, 1831)</text>
+</svg>`,
+`<svg viewBox="0 0 260 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="lg2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd700" stop-opacity=".8"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient></defs>
+  <rect x="10" y="58" width="58" height="38" rx="6" fill="#0d1f3c" stroke="#1565c0" stroke-width="1.5"/>
+  <text x="39" y="79" text-anchor="middle" fill="#5a7a99" font-size="8" font-family="Outfit">DÍNAMO</text>
+  <text x="39" y="92" text-anchor="middle" fill="#00d4ff" font-size="10" font-family="Outfit">⚡</text>
+  <path d="M68,68 Q130,68 178,68" fill="none" stroke="#1565c0" stroke-width="3"/>
+  <path d="M68,88 Q130,88 178,88" fill="none" stroke="#388e3c" stroke-width="3"/>
+  <circle r="5" fill="#00d4ff"><animateMotion dur="1.4s" repeatCount="indefinite" path="M68,68 L178,68"/><animate attributeName="opacity" values="0;1;1;0" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle r="5" fill="#00d4ff"><animateMotion dur="1.4s" begin=".47s" repeatCount="indefinite" path="M68,68 L178,68"/><animate attributeName="opacity" values="0;1;1;0" begin=".47s" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle r="5" fill="#00d4ff"><animateMotion dur="1.4s" begin=".94s" repeatCount="indefinite" path="M68,68 L178,68"/><animate attributeName="opacity" values="0;1;1;0" begin=".94s" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle r="5" fill="#00ff9d"><animateMotion dur="1.4s" repeatCount="indefinite" path="M178,88 L68,88"/><animate attributeName="opacity" values="0;1;1;0" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle r="5" fill="#00ff9d"><animateMotion dur="1.4s" begin=".7s" repeatCount="indefinite" path="M178,88 L68,88"/><animate attributeName="opacity" values="0;1;1;0" begin=".7s" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle cx="204" cy="75" r="24" fill="url(#lg2)" style="animation:pulseBr 1s ease-in-out infinite"/>
+  <circle cx="204" cy="71" r="18" fill="#fff176" stroke="#ffa000" stroke-width="1.5"/>
+  <circle cx="204" cy="71" r="10" fill="white" opacity=".45"/>
+  <path d="M198,71 L201,64 L204,71 L207,64 L210,71" stroke="#f57f17" stroke-width="2" fill="none"/>
+  <rect x="196" y="88" width="16" height="3" rx="1.5" fill="#546e7a"/>
+  <rect x="198" y="93" width="12" height="3" rx="1.5" fill="#546e7a"/>
+  <text x="204" y="115" text-anchor="middle" fill="#ffd700" font-size="10" font-weight="bold" font-family="Outfit">¡LED encendido!</text>
+  <text x="123" y="60" text-anchor="middle" fill="#00d4ff" font-size="7" font-family="Outfit">→ corriente</text>
+  <text x="123" y="104" text-anchor="middle" fill="#00ff9d" font-size="7" font-family="Outfit">← retorno</text>
+</svg>`];
+
+const stepsData=[
+  {title:'El viento llega',desc:'El aire en movimiento transporta energía cinética. A mayor velocidad, más energía. La velocidad mínima útil es de unos 12 km/h.',badge:'Vel. ideal: 12–90 km/h'},
+  {title:'Las aspas giran',desc:'Las aspas tienen perfil aerodinámico (como alas de avión). El viento crea diferencia de presión: baja arriba, alta abajo → sustentación → giro.',badge:'Diseño: perfil alar NACA'},
+  {title:'Engranajes multiplican',desc:'Una caja multiplicadora convierte las 10-22 RPM del eje lento en 1,500 RPM que necesita el generador para producir electricidad eficientemente.',badge:'Multiplicación: ×100 veces'},
+  {title:'El generador actúa',desc:'Imanes (rotor) girando dentro de bobinas de cobre (estátor) crean un campo magnético variable. Por inducción, esto genera corriente alterna (CA).',badge:'Descubierto por Faraday (1831)'},
+  {title:'Electricidad al LED',desc:'La corriente generada recorre los cables hasta el LED. En parques reales pasa por transformadores y líneas de alta tensión antes de llegar a los hogares.',badge:'0 gramos de CO₂ emitidos'}
+];
+
+const diagArea=document.getElementById('diagArea');
+const stepTitle=document.getElementById('stepTitle');
+const stepDesc=document.getElementById('stepDesc');
+const stepBadge=document.getElementById('stepBadge');
+const stepItems=document.querySelectorAll('.step-item');
+
+function setStep(i){
+  stepItems.forEach(el=>el.classList.remove('active'));
+  stepItems[i].classList.add('active');
+  diagArea.innerHTML=diagrams[i];
+  stepTitle.textContent=stepsData[i].title;
+  stepDesc.textContent=stepsData[i].desc;
+  stepBadge.textContent=stepsData[i].badge;
+}
+stepItems.forEach(el=>el.addEventListener('click',()=>setStep(+el.dataset.step)));
+setStep(0);
+
+// ═══════════════════════════════════════════
+// CIRCUIT ANIMATION
+// ═══════════════════════════════════════════
+function setCircuit(on){
+  const els={
+    dynR:document.getElementById('dynR'),mWind:document.getElementById('mWind'),
+    cDynH:document.getElementById('cDynH'),cBH:document.getElementById('cBH'),
+    cBG:document.getElementById('cBG'),cBS:document.getElementById('cBS'),
+    cFil:document.getElementById('cFil'),vLabel:document.getElementById('vLabel'),
+    cw1:document.getElementById('cw1'),cw2:document.getElementById('cw2')
+  };
+  els.dynR.style.animationPlayState=on?'running':'paused';
+  els.mWind.style.animationPlayState=on?'running':'paused';
+  els.cDynH.setAttribute('opacity',on?'1':'0');
+  els.cBH.setAttribute('opacity',on?'1':'0');
+  els.cBG.setAttribute('fill',on?'#fff176':'#1a2f3d');
+  els.cBS.setAttribute('opacity',on?'.55':'0');
+  els.cFil.setAttribute('stroke',on?'#ffa000':'#546e7a');
+  els.vLabel.textContent=on?'3.3 V':'0.0 V';
+  els.vLabel.setAttribute('fill',on?'#00d4ff':'#5a7a99');
+  els.cw1.setAttribute('stroke',on?'#00d4ff':'#2a3f50');
+  els.cw2.setAttribute('stroke',on?'#00ff9d':'#2a3f50');
+  const ams=document.querySelectorAll('#circSvg animateMotion');
+  ams.forEach(a=>{try{on?a.beginElement():a.endElement();}catch(e){}});
+  const anims=document.querySelectorAll('#circSvg animate');
+  anims.forEach(a=>{try{on?a.beginElement():a.endElement();}catch(e){}});
+}
+document.getElementById('btnOn').addEventListener('click',()=>setCircuit(true));
+document.getElementById('btnOff').addEventListener('click',()=>setCircuit(false));
+
+// ═══════════════════════════════════════════
+// CALCULADORA DE HOGARES
+// ═══════════════════════════════════════════
+const maxHomes=[350,750,1800]; // small, medium, large
+const turbineLabels=['1 MW (pequeña)','2.5 MW (media)','5 MW (grande)'];
+const calcW=document.getElementById('calcWind');
+const calcS=document.getElementById('calcSize');
+const calcWV=document.getElementById('calcWindVal');
+const calcSL=document.getElementById('calcSizeLbl');
+const hGrid=document.getElementById('housesGrid');
+const hNote=document.getElementById('houseNote');
+
+// Build house grid
+const TOTAL_HOUSES=50;
+for(let i=0;i<TOTAL_HOUSES;i++){const h=document.createElement('span');h.className='house-ico off';h.textContent='🏠';hGrid.appendChild(h);}
+
+function updateCalc(){
+  const spd=parseInt(calcW.value),sizeIdx=parseInt(calcS.value)-1;
+  calcWV.textContent=spd+' km/h';
+  calcSL.textContent=turbineLabels[sizeIdx];
+  const cutIn=12,rated=55;
+  const frac=spd<cutIn?0:spd>=rated?1:(spd-cutIn)/(rated-cutIn);
+  const homes=Math.round(frac*maxHomes[sizeIdx]);
+  const leds=spd<30?0:Math.min(15,Math.floor((spd-25)/5));
+  const trees=Math.round(homes*4.2);
+  const co2=Math.round(homes*3.8);
+  document.getElementById('calcHomes').textContent=homes.toLocaleString('es-MX');
+  document.getElementById('calcLEDs').textContent=leds;
+  document.getElementById('calcTrees').textContent=trees.toLocaleString('es-MX');
+  document.getElementById('calcCO2').textContent=co2.toLocaleString('es-MX')+' t';
+  // Update house icons
+  const displayed=Math.min(TOTAL_HOUSES,Math.round(frac*TOTAL_HOUSES));
+  hGrid.querySelectorAll('.house-ico').forEach((el,i)=>{
+    if(i<displayed){el.classList.remove('off');el.classList.add('on');}
+    else{el.classList.remove('on');el.classList.add('off');}
+  });
+  hNote.textContent=homes>0?`${homes.toLocaleString('es-MX')} hogares con electricidad limpia`:'Viento insuficiente para generar energía';
+  calcW.style.setProperty('--pct',spd+'%');
+}
+calcW.addEventListener('input',updateCalc);
+calcS.addEventListener('input',updateCalc);
+updateCalc();
+
+// ═══════════════════════════════════════════
+// CO2 COMPARADOR
+// ═══════════════════════════════════════════
+const co2Data=[
+  {name:'Carbón',val:820,color:'#78909c'},
+  {name:'Petróleo',val:650,color:'#ff6b35'},
+  {name:'Gas natural',val:490,color:'#ffa726'},
+  {name:'Nuclear',val:12,color:'#7986cb'},
+  {name:'Solar',val:41,color:'#ffd700'},
+  {name:'Eólica 💨',val:11,color:'#00d4ff'},
+];
+const maxVal=820;
+const barsContainer=document.getElementById('co2Bars');
+co2Data.forEach(d=>{
+  const row=document.createElement('div');row.className='co2-bar-row';
+  const pct=Math.max(2,d.val/maxVal*100);
+  row.innerHTML=`
+    <div class="co2-source">${d.name}</div>
+    <div class="co2-track"><div class="co2-fill" style="background:${d.color};color:${d.val<100?'transparent':'rgba(0,0,0,.7)'};" data-pct="${pct}">${d.val}g</div></div>
+    <div class="co2-val" style="color:${d.color};">${d.val}g</div>`;
+  barsContainer.appendChild(row);
+});
+
+// Animate bars on scroll
+let barsAnimated=false;
+new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting&&!barsAnimated){
+    barsAnimated=true;
+    document.querySelectorAll('.co2-fill').forEach(el=>{
+      setTimeout(()=>{el.style.width=el.dataset.pct+'%';},100);
+    });
+  }
+},{threshold:.3}).observe(barsContainer);
+
+// ═══════════════════════════════════════════
+// MAPA DE MÉXICO
+// ═══════════════════════════════════════════
+const parks=[
+  {id:0,cx:38,cy:162,name:'La Rumorosa',info:'Baja California • 10 MW • Viento del Pacífico',color:'#00d4ff'},
+  {id:1,cx:390,cy:78,name:'Parque Eólico Tamaulipas',info:'Tamaulipas • 90 MW • Vientos del Golfo',color:'#00d4ff'},
+  {id:2,cx:362,cy:94,name:'Nuevo León Wind',info:'Nuevo León • 50 MW • Zona industrial',color:'#00d4ff'},
+  {id:3,cx:248,cy:118,name:'Eólica del Sur',info:'Zacatecas • 70 MW • Altiplano central',color:'#00d4ff'},
+  {id:4,cx:183,cy:183,name:'Vientos del Pacífico',info:'Jalisco • 40 MW • Costa pacífica',color:'#00d4ff'},
+  {id:5,cx:330,cy:215,name:'Istmo de Tehuantepec ⭐',info:'Oaxaca • +3,000 MW • Corredor eólico más grande de México',color:'#00ff9d'},
+  {id:6,cx:418,cy:225,name:'Progreso Wind Farm',info:'Yucatán • 100 MW • Vientos del Caribe',color:'#00d4ff'},
+  {id:7,cx:392,cy:170,name:'Veracruz Eólico',info:'Veracruz • 60 MW • Zona tropical',color:'#00d4ff'},
+];
+
+const tooltip=document.getElementById('farmTooltip');
+const parkList=document.getElementById('parkList');
+
+parks.forEach(p=>{
+  const item=document.createElement('div');
+  item.className='park-item';item.dataset.pid=p.id;
+  item.innerHTML=`<div class="park-dot" style="background:${p.color};color:${p.color};"></div><div><h4>${p.name}</h4><span>${p.info}</span></div>`;
+  parkList.appendChild(item);
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.park-item').forEach(el=>el.classList.remove('hl'));
+    item.classList.add('hl');
+  });
+});
+
+document.querySelectorAll('.farm-dot').forEach(dot=>{
+  dot.addEventListener('mouseenter',e=>{
+    const pid=+dot.dataset.id,pk=parks[pid];
+    document.getElementById('ttName').textContent=pk.name;
+    document.getElementById('ttInfo').textContent=pk.info;
+    const svgRect=document.getElementById('mapaSvg').getBoundingClientRect();
+    const boxRect=document.querySelector('.mapa-box').getBoundingClientRect();
+    const scaleX=svgRect.width/480,scaleY=svgRect.height/360;
+    tooltip.style.left=(pk.cx*scaleX+svgRect.left-boxRect.left+12)+'px';
+    tooltip.style.top=(pk.cy*scaleY+svgRect.top-boxRect.top-35)+'px';
+    tooltip.style.opacity='1';
+    document.querySelectorAll('.park-item').forEach(el=>{el.classList.remove('hl');if(+el.dataset.pid===pid)el.classList.add('hl');});
+  });
+  dot.addEventListener('mouseleave',()=>{tooltip.style.opacity='0';});
+});
+
+// ═══════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════
+Chart.defaults.color='#5a7a99';Chart.defaults.font.family="'Outfit',sans-serif";
+new Chart(document.getElementById('lineChart'),{type:'line',data:{labels:['2010','2012','2014','2016','2018','2020','2022','2023'],datasets:[{label:'GW',data:[198,283,370,487,591,733,899,1017],borderColor:'#00d4ff',backgroundColor:'rgba(0,212,255,0.07)',borderWidth:2.5,pointBackgroundColor:'#00d4ff',pointRadius:4,tension:0.4,fill:true}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}},y:{grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}}}}});
+new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:['Carbón','Gas','Nuclear','Hidráulica','Eólica ⭐','Solar','Otras'],datasets:[{data:[36,23,10,15,7.5,5.5,3],backgroundColor:['#455a64','#546e7a','#7986cb','#26c6da','#00d4ff','#ffd54f','#a5d6a7'],borderColor:'#060f1e',borderWidth:2}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{padding:10,font:{size:10}}}},cutout:'65%'}});
+
+// ═══════════════════════════════════════════
+// COUNTERS
+// ═══════════════════════════════════════════
+function animCnt(el,end,sfx,dur=1800){let st=null;const step=ts=>{if(!st)st=ts;const p=Math.min((ts-st)/dur,1);el.textContent=Math.floor(p*end)+sfx;if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+let counted=false;
+new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&!counted){counted=true;animCnt(document.getElementById('cnt1'),1017,' GW');animCnt(document.getElementById('cnt2'),8,'%');animCnt(document.getElementById('cnt3'),25,' años');animCnt(document.getElementById('cnt4'),0,' g');}},{threshold:.4}).observe(document.getElementById('datos'));
+
+// ═══════════════════════════════════════════
+// FLOW ROW ANIMATION
+// ═══════════════════════════════════════════
+const flowItems=document.querySelectorAll('.flow-item');
+let flowIdx=0,flowInterval=null;
+function animFlow(){flowItems.forEach((el,i)=>{el.style.opacity=i<=flowIdx?'1':'.28';el.style.transform=i===flowIdx?'scale(1.06)':'scale(1)';el.style.transition='all .4s';});flowIdx=(flowIdx+1)%flowItems.length;}
+new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&!flowInterval){flowInterval=setInterval(animFlow,900);}},{threshold:.5}).observe(document.getElementById('flowRow'));
+
+// ═══════════════════════════════════════════
+// FADE IN ON SCROLL
+// ═══════════════════════════════════════════
+const fades=document.querySelectorAll('.fade-in');
+const obs=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*70);});},{threshold:.1});
+fades.forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
